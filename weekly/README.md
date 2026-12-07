@@ -3,11 +3,12 @@
 Browse the collection by reporting week. Each edition links to its topic briefings. Dates use Los Angeles time.
 
 <!-- navigation:start -->
-Latest available: [November 30–December 6, 2026](2026/week-of-2026-11-30.md)
+Latest available: [December 7–13, 2026](2026/week-of-2026-12-07.md)
 Current reporting week — coverage is incomplete.
 
 ### 2026
 
+- [December 7–13, 2026](2026/week-of-2026-12-07.md)
 - [November 30–December 6, 2026](2026/week-of-2026-11-30.md)
 - [November 23–29, 2026](2026/week-of-2026-11-23.md)
 - [November 16–22, 2026](2026/week-of-2026-11-16.md)
