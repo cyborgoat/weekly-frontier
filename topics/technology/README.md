@@ -5,11 +5,12 @@ Follow computing, digital infrastructure, platforms, and emerging technologies. 
 ## Briefings
 
 <!-- navigation:start -->
-Latest available: [December 7–13, 2026](2026/week-of-2026-12-07.md)
+Latest available: [December 14–20, 2026](2026/week-of-2026-12-14.md)
 Current reporting week — coverage is incomplete.
 
 ### 2026
 
+- [December 14–20, 2026](2026/week-of-2026-12-14.md)
 - [December 7–13, 2026](2026/week-of-2026-12-07.md)
 - [November 30–December 6, 2026](2026/week-of-2026-11-30.md)
 - [November 23–29, 2026](2026/week-of-2026-11-23.md)
