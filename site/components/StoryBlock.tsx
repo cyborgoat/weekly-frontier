@@ -29,8 +29,10 @@ export function StoryBlock({
             story.title
           )}
         </h3>
-        {story.published ? (
-          <p className="meta-text mt-2">Published {story.published}</p>
+        {story.published || story.sourceType ? (
+          <p className="meta-text mt-2">
+            {[story.published && `Published ${story.published}`, story.sourceType].filter(Boolean).join(" · ")}
+          </p>
         ) : null}
         {story.summary ? (
           <p className="mt-3 max-w-3xl text-[0.975rem] leading-relaxed text-foreground/90">

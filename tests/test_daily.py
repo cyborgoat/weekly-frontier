@@ -66,6 +66,17 @@ class WeeklyBriefings(unittest.TestCase):
         model = self.update([ROW]); model.assert_not_called()
         self.assertEqual(self.page.read_text(), before)
 
+    def test_removed_source_keeps_published_story_but_cannot_add_archived_stories(self):
+        self.update([ROW])
+        archived = dict(ROW, url='https://example.org/archived', title='Unselected story')
+        frontier.archive_collection(START, [ROW, archived], {})
+        with patch.object(frontier, 'SOURCES', [dict(SOURCE, id='replacement')]), \
+             patch.object(frontier, 'model_json') as model:
+            frontier.generate(START, through=START + dt.timedelta(days=2), regenerate=True)
+            model.assert_not_called()
+        self.assertIn(ROW['url'], self.page.read_text())
+        self.assertNotIn(archived['url'], self.page.read_text())
+
     def test_different_urls_for_same_event_append_without_dropping(self):
         self.update([ROW]); duplicate = dict(ROW, url='https://another.org/same-event', title='Same event')
         model = self.update([ROW, duplicate], dt.date(2026, 11, 11), indices=[0])

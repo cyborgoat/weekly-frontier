@@ -2,13 +2,30 @@ import argparse, datetime as dt, json, os, re, time
 from collections import Counter, defaultdict
 from html import unescape
 from pathlib import Path
+from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
+
+if __package__:
+    from . import public_articles
+else:
+    import public_articles
+
 import feedparser, requests, yaml
 ROOT = Path(__file__).resolve().parents[1]
 TZ = ZoneInfo('America/Los_Angeles')
 SETTINGS = yaml.safe_load((ROOT/'config/settings.yaml').read_text())
 SOURCES = yaml.safe_load((ROOT/'config/sources.yaml').read_text())
 RANKING_CANDIDATE_LIMIT = 30
+AI_SECTIONS = {
+    'releases': 'Model releases & product updates',
+    'research': 'Research & engineering',
+    'industry': 'Industry & ecosystem',
+}
+AI_SOURCE_TYPES = {
+    'lab': 'Official source', 'primary': 'Official source',
+    'analysis': 'Independent analysis', 'roundup': 'News roundup',
+    'preprint': 'Preprint', 'tooling': 'Community post',
+}
 
 IMPACT_TERMS = {
     'technology': r'launch(?:es|ed)?|releas(?:e[sd]?|ing)|chips?|semiconductors?|data cent(?:er|re)s?|'
@@ -92,20 +109,66 @@ def collect(dry=False, date=None, known_urls=()):
     now = dt.datetime.now(TZ); rows=[]; outcomes={}
     date = date or now.date()
     known={r['url'] for r in records()} | set(known_urls)
+    publishers = {}
+    # A Monday UTC batch can still collect Sunday articles for the finalization job.
+    earliest = week_start(date) - dt.timedelta(days=1)
     for s in SOURCES:
         print(f'Collecting {s["id"]}', flush=True)
+        stats = outcomes[s['id']] = {'ok': False, 'undated': 0}
         try:
-            feed=feedparser.parse(request('GET',s['url']).content)
-            if feed.bozo and not feed.entries: raise ValueError('Invalid feed')
-            outcomes[s['id']]={'ok':True,'entries':len(feed.entries),'undated':0}
-            for e in feed.entries:
-                published=e.get('published_parsed') or e.get('updated_parsed')
-                if not published: outcomes[s['id']]['undated']+=1; continue
-                url=e.get('link','').split('#')[0]
-                if not url.startswith(('https://','http://')) or url in known: continue
+            origin = urlsplit(s['url']).netloc
+            pages = publishers.setdefault(origin, public_articles.PublicPages(origin))
+            if s.get('format'):
+                entries = public_articles.index_entries(s, pages.read(s['url']), TZ)
+            else:
+                feed = feedparser.parse(request('GET', s['url']).content)
+                if feed.bozo and not feed.entries:
+                    raise ValueError('Invalid feed')
+                entries = feed.entries
+            stats.update(ok=True, entries=len(entries))
+            if s.get('fetch_article'):
+                stats.update(attempted=0, extracted=0, deferred=0)
+            for e in entries:
+                stamp = e.get('published_parsed') or e.get('updated_parsed')
+                if not stamp:
+                    stats['undated'] += 1
+                    continue
+                published = dt.datetime(*stamp[:6], tzinfo=dt.timezone.utc)
+                url = e.get('link', '')
+                if s.get('format') != 'deepseek':
+                    url = url.split('#')[0]
+                if not url.startswith(('https://', 'http://')) or url in known:
+                    continue
+                if s.get('format') and urlsplit(url).netloc != origin:
+                    continue
+                text = feed_text(e)
+                basis = 'publisher index' if s.get('format') else 'feed'
+                if s.get('format') or (s.get('fetch_article') and len(text) <= 80):
+                    if published > now or not earliest <= published.astimezone(TZ).date() <= date:
+                        continue
+                if s.get('fetch_article') and len(text) <= 80:
+                    if pages.paused or stats['attempted'] >= public_articles.MAX_ARTICLES:
+                        stats['deferred'] += 1
+                        continue
+                    stats['attempted'] += 1
+                    try:
+                        text = public_articles.article_excerpt(pages.read(url))
+                        if len(text) <= 80:
+                            raise ValueError('Insufficient article text')
+                    except (requests.RequestException, ValueError) as exc:
+                        stats['deferred'] += 1
+                        stats.setdefault('first_error', str(exc))
+                        continue  # Leave the URL eligible for a later poll.
+                    stats['extracted'] += 1
+                    basis = 'article'
                 known.add(url)
-                rows.append(dict(source=s['id'],topic=s['topic'],url=url,title=e.get('title',''),text=feed_text(e),published=dt.datetime(*published[:6],tzinfo=dt.timezone.utc).isoformat(),collected=now.isoformat()))
-        except Exception as exc: outcomes[s['id']]={'ok':False,'error':str(exc)}
+                row = dict(source=s['id'], topic=s['topic'], url=url, title=e.get('title',''),
+                           text=text, published=published.isoformat(), collected=now.isoformat())
+                if basis != 'feed':
+                    row['basis'] = basis
+                rows.append(row)
+        except Exception as exc:
+            stats.update(ok=False, error=str(exc))
     print(json.dumps(outcomes,indent=2), flush=True)
     if not dry:
         archive_collection(date, rows, outcomes)
@@ -226,7 +289,7 @@ def ranked_candidates(topic, candidates, limit):
         'For AI, give higher priority to substantive model releases, technical reports, '
         'evaluation and safety findings, datasets, and developer tooling from major AI labs, '
         'including OpenAI, Anthropic, Alibaba Qwen, DeepSeek, Google and Google DeepMind, '
-        'Microsoft, Meta, and other leading teams. Give substantial first-party research '
+        'Microsoft, Meta, Mistral, NVIDIA, Amazon, xAI, and other leading teams. Give substantial first-party research '
         'and evaluation essays priority too. A passing mention or promotional update earns '
         'no priority. Keep consequential independent research and reporting in the mix. '
         if topic == 'ai' else ''
@@ -372,11 +435,19 @@ def curate_topic(topic, body, candidates, limit, prior_urls=()):
     print(f'Curating {topic}: {len(fresh)} new, {len(shortlist)} shortlisted, append ≤{limit}', flush=True)
     selected = ranked_candidates(topic, shortlist, limit)
     if selected:
+        section_field = ',"section":"releases"' if topic == 'ai' else ''
+        section_prompt = (
+            ' Use "releases" for model releases and product updates, '
+            '"research" for research and engineering, or "industry" for industry and ecosystem news. '
+            'Attribute vendor claims to the publisher and distinguish them from independent findings.'
+            if topic == 'ai' else ''
+        )
         result = model_json(
             'Write a concise summary and significance for each supplied story. Return '
-            '{"stories":[{"source_index":0,"summary":"...","significance":"...","tags":["..."]}]}. '
-            'Use every candidate exactly once. Indices are zero-based.',
-            [dict(row, text=row['text'][:4000]) for row in selected])
+            '{"stories":[{"source_index":0,"summary":"...","significance":"...","tags":["..."]'
+            + section_field + '}]}. '
+            'Use every candidate exactly once. Indices are zero-based.' + section_prompt,
+            [dict(row, publisher=publisher_name(row['source']), text=row['text'][:4000]) for row in selected])
         stories = result.get('stories')
         if not isinstance(stories, list) or len(stories) != len(selected):
             raise ValueError('Invalid story count')
@@ -395,10 +466,20 @@ def curate_topic(topic, body, candidates, limit, prior_urls=()):
             fields = [row['title'], summary, significance, *tags]
             if any(re.search(r'^## ', text, flags=re.M) for text in fields) or '\n' in row['title']:
                 raise ValueError('Unexpected story heading')
+            section = source_type = ''
+            if topic == 'ai':
+                key = text_field(item, 'section')
+                if key not in AI_SECTIONS:
+                    raise ValueError('Invalid AI section')
+                section = f'Section: {AI_SECTIONS[key]}\n\n'
+                kind = next((s.get('kind') for s in SOURCES if s['id'] == row['source']), None)
+                if kind in AI_SOURCE_TYPES:
+                    source_type = AI_SOURCE_TYPES[kind] + ' · '
+            basis = row.get('basis', 'feed')
             existing[row['url']] = (
                 f'## {row["title"]}\n\nPublished: {publication_date(row["published"])}\n\n'
-                f'{summary}\n\n**Why it matters:** {significance}\n\n'
-                f'Source: [{publisher_name(row["source"])}]({row["url"]}) · Based on feed excerpt.\n\n'
+                f'{section}{summary}\n\n**Why it matters:** {significance}\n\n'
+                f'Source: [{publisher_name(row["source"])}]({row["url"]}) · {source_type}Based on {basis} excerpt.\n\n'
                 f'Tags: {", ".join(tags)}\n\n')
             ordered.append(row['url'])
     header = re.sub(r'^No eligible stories collected\.\n?', '', header, flags=re.M)
@@ -442,6 +523,7 @@ def generate(start, dry=False, regenerate=False, through=None, extra_rows=()):
         raise ValueError('daily_story_limit must be between 1 and 10')
     # Prefer ranked_urls; fall back to legacy processed_urls so finalize does not re-rank old rejects.
     ranked_urls = dict(state.get('ranked_urls') or state.get('processed_urls') or {})
+    active_sources = {s['id'] for s in SOURCES}
     topics = list(dict.fromkeys(s['topic'] for s in SOURCES))
     paths = {topic: ROOT/f'topics/{topic}/{start.year}/{key}.md' for topic in topics}
     existing = {topic: path.read_text() if path.exists() else
@@ -451,7 +533,8 @@ def generate(start, dry=False, regenerate=False, through=None, extra_rows=()):
     cutoff = min(end, through + dt.timedelta(days=1))
     for topic, path in paths.items():
         candidates = unique_candidates(row for row in rows if
-            (row['topic'] == topic or (topic == 'finance' and row['topic'] == 'business'))
+            row['source'] in active_sources
+            and (row['topic'] == topic or (topic == 'finance' and row['topic'] == 'business'))
             and in_reporting_week(row['published'], start, cutoff)
             and dt.datetime.fromisoformat(row['published']) <= now and len(row['text']) > 80)
         body = existing[topic]

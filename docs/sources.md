@@ -4,7 +4,7 @@ Use Feeder's editorial lists to discover candidates, then validate and collect p
 
 Discovery references: [world news](https://feeder.co/discover/the-best-news-feeds), [finance](https://feeder.co/discover/finance), and [business](https://feeder.co/discover/top-business-news-2019).
 
-The current configuration has **35 feeds**: twelve AI, five technology, five politics, six finance, two science, and five business. Daily story-selection limits and the incremental weekly publication workflow are unchanged.
+The current configuration has **42 sources**: nineteen AI, five technology, five politics, six finance, two science, and five business. Daily story-selection limits and the incremental weekly publication workflow are unchanged.
 
 ## First curation pass — November 19, 2026
 
@@ -90,6 +90,29 @@ Existing-feed checks and candidates not enabled:
 Official announcements are publisher claims; independent analyses and roundups are secondary interpretation, not independently confirmed primary research. Maintain attribution and check duplicate events across lab posts, papers, newsletters, and news reporting. These checks validate dates, text availability, and access, not factual accuracy.
 
 Discovery references: the publishers' own sites, [Sebastian Raschka's homepage](https://sebastianraschka.com/), [Google's AI page](https://blog.google/innovation-and-ai/technology/ai/), and [Feeder's AI list](https://feeder.co/discover/ai).
+
+## Official AI sources — December 16, 2026
+
+The daily collector now uses RSS when available and dated HTML indexes for four sources. These checks used local samples. Counts describe published entries in the sample, not the number of stories selected for a briefing.
+
+| Source | Collection check and reason |
+| --- | --- |
+| [Claude Articles](https://claude.com/resources/articles/rss.xml) | All 48 entries supplied metadata only. Read short article excerpts for product updates and developer guidance. |
+| [Hugging Face](https://huggingface.co/blog/feed.xml) | Enabled article excerpts on the existing feed. A live check also extracted a community post. |
+| [Microsoft Research](https://www.microsoft.com/en-us/research/feed/) | 10 of 10 had usable feed text. Covers research, methods, and evaluations. |
+| [AWS Machine Learning](https://aws.amazon.com/blogs/machine-learning/feed/) | 20 of 20 had usable feed text. Covers deployment and developer tooling. |
+| [Engineering at Meta](https://engineering.fb.com/category/ml-applications/feed/) | 9 of 9 had usable feed text. Uses the ML Applications feed for applied engineering. |
+| [NVIDIA Blog](https://blogs.nvidia.com/feed/) | 18 of 18 had usable feed text. The general feed includes hardware and AI infrastructure. Filter unrelated posts during ranking. |
+| [Mistral](https://mistral.ai/news/rss) | 30 of 99 had usable feed text. A linked technical post also yielded an excerpt. |
+| [Anthropic Engineering](https://www.anthropic.com/engineering) and [News](https://www.anthropic.com/news) | Each index returned 24 dated rows. Use descriptions when available and read linked articles for short entries. Share a publisher ID with Claude. |
+| [Grok news](https://spacexsi.com/news) | The current destination of x.ai/news yielded 37 dated entries. A linked release yielded an excerpt. No new entry appeared in the sampled reporting week. |
+| [DeepSeek API](https://api-docs.deepseek.com/updates/) | Parsed 24 dated change log sections. Keep each date fragment in the URL so releases on different days stay distinct. |
+
+The HTML readers depend on publisher markup. Check for an empty index, stale dates, or repeated deferrals in collection diagnostics. The earlier feed-only descriptions above record historical checks.
+
+## Personal blogs — December 16, 2026
+
+Removed Simon Willison, Ahead of AI, and Interconnects from collection and new selections. Retained [Last Week in AI](https://lastweekin.ai/about) as a news roundup. Historical records and published citations remain intact.
 
 ## Ongoing review
 

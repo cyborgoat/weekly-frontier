@@ -20,9 +20,9 @@ Current reporting week — coverage is incomplete.
 
 ## Coverage and sources
 
-arXiv, OpenAI, Google DeepMind, Google Research, Hugging Face, Berkeley AI Research, Interconnects, and Lilian Weng. Preprints are not peer-reviewed findings; lab announcements and commentary represent their authors’ claims. This is a selected briefing, not an exhaustive literature review.
+Sources include arXiv, Anthropic, OpenAI, Google DeepMind, Google Research, Hugging Face, and Berkeley AI Research. Preprints are not peer-reviewed findings; lab announcements and commentary represent their authors’ claims. This is a selected briefing, not an exhaustive literature review.
 
-Summaries use feed excerpts and link to the original material. Selection and source availability limit coverage.
+Summaries use feed or public article excerpts and link to the original material. New stories identify the source type and appear under releases, research, or industry news on the site. Selection and source availability limit coverage.
 
 [Weekly Frontier](../../README.md) · [All weekly editions](../../weekly/README.md)
 

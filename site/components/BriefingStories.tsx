@@ -13,13 +13,17 @@ const sortOptions = [
 
 export function BriefingStories({ stories }: { stories: Story[] }) {
   const [sort, setSort] = useState("editorial");
+  const groupBySection = sort === "editorial" && stories.some((story) => story.section);
   const ordered = stories.map((story, index) => ({
     story,
     index,
     date: Date.parse(story.published ?? ""),
   }));
 
-  if (sort !== "editorial") {
+  if (groupBySection) {
+    const sections = [...new Set(stories.map((story) => story.section))];
+    ordered.sort((a, b) => sections.indexOf(a.story.section) - sections.indexOf(b.story.section));
+  } else if (sort !== "editorial") {
     ordered.sort((a, b) => {
       if (Number.isNaN(a.date)) return Number.isNaN(b.date) ? 0 : 1;
       if (Number.isNaN(b.date)) return -1;
@@ -50,9 +54,19 @@ export function BriefingStories({ stories }: { stories: Story[] }) {
       {ordered.length === 0 && (
         <p className="py-6 text-sm text-muted-foreground">No stories in this briefing yet.</p>
       )}
-      {ordered.map(({ story, index }, position) => (
-        <StoryBlock key={index} story={story} showSeparator={position > 0} />
-      ))}
+      {ordered.map(({ story, index }, position) => {
+        const startsSection = groupBySection && (position === 0 || story.section !== ordered[position - 1].story.section);
+        return (
+          <div key={index}>
+            {startsSection && (
+              <h3 className="section-kicker mt-8 border-b border-foreground pb-3 font-semibold text-brand">
+                {story.section ?? "Other stories"}
+              </h3>
+            )}
+            <StoryBlock story={story} showSeparator={position > 0 && !startsSection} />
+          </div>
+        );
+      })}
     </section>
   );
 }

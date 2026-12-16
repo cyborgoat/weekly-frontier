@@ -22,14 +22,21 @@
 - {id: nature, name: Nature, topic: science, url: 'https://www.nature.com/nature.rss'}
 - {id: nasa, name: NASA, topic: science, kind: primary, url: 'https://www.nasa.gov/feed/'}
 - {id: arxiv-ai, name: arXiv, topic: ai, kind: preprint, url: 'https://rss.arxiv.org/rss/cs.AI+cs.LG+cs.CL+cs.CV+stat.ML'}
-- {id: huggingface, name: Hugging Face, topic: ai, kind: tooling, url: 'https://huggingface.co/blog/feed.xml'}
+- {id: huggingface, name: Hugging Face, topic: ai, kind: tooling, url: 'https://huggingface.co/blog/feed.xml', fetch_article: true}
+- {id: claude, name: Claude Articles, topic: ai, kind: lab, publisher: anthropic, url: 'https://claude.com/resources/articles/rss.xml', fetch_article: true}
+- {id: anthropic-engineering, name: Anthropic Engineering, topic: ai, kind: lab, publisher: anthropic, url: 'https://www.anthropic.com/engineering', format: anthropic, fetch_article: true}
+- {id: anthropic-news, name: Anthropic News, topic: ai, kind: lab, publisher: anthropic, url: 'https://www.anthropic.com/news', format: anthropic, fetch_article: true}
+- {id: microsoft-research, name: Microsoft Research, topic: ai, kind: lab, publisher: microsoft, url: 'https://www.microsoft.com/en-us/research/feed/'}
+- {id: aws-ai, name: AWS Machine Learning, topic: ai, kind: lab, publisher: amazon, url: 'https://aws.amazon.com/blogs/machine-learning/feed/'}
+- {id: meta-ml, name: Engineering at Meta, topic: ai, kind: lab, publisher: meta, url: 'https://engineering.fb.com/category/ml-applications/feed/'}
+- {id: nvidia, name: NVIDIA Blog, topic: ai, kind: lab, url: 'https://blogs.nvidia.com/feed/'}
+- {id: mistral, name: Mistral AI, topic: ai, kind: lab, url: 'https://mistral.ai/news/rss', fetch_article: true}
+- {id: xai, name: SpaceX Super Intelligence, topic: ai, kind: lab, url: 'https://spacexsi.com/news', format: grok, fetch_article: true}
+- {id: deepseek, name: DeepSeek API, topic: ai, kind: lab, url: 'https://api-docs.deepseek.com/updates/', format: deepseek}
 - {id: deepmind, name: Google DeepMind, topic: ai, kind: lab, publisher: google, url: 'https://deepmind.google/blog/rss.xml'}
 - {id: openai, name: OpenAI, topic: ai, kind: lab, url: 'https://openai.com/news/rss.xml'}
 - {id: google-research, name: Google Research, topic: ai, kind: lab, publisher: google, url: 'https://research.google/blog/rss/'}
 - {id: google-ai, name: Google AI Blog, topic: ai, kind: lab, publisher: google, url: 'https://blog.google/innovation-and-ai/technology/ai/rss/'}
 - {id: bair, name: Berkeley AI Research, topic: ai, kind: lab, url: 'https://bair.berkeley.edu/blog/feed.xml'}
-- {id: interconnects, name: Interconnects, topic: ai, kind: analysis, url: 'https://www.interconnects.ai/feed'}
-- {id: ahead-of-ai, name: Ahead of AI, topic: ai, kind: analysis, url: 'https://magazine.sebastianraschka.com/feed'}
 - {id: lastweekin-ai, name: Last Week in AI, topic: ai, kind: roundup, url: 'https://lastweekin.ai/feed'}
-- {id: simon-willison, name: Simon Willison, topic: ai, kind: analysis, url: 'https://simonwillison.net/atom/everything/'}
 - {id: mit-news-ai, name: MIT News Artificial Intelligence, topic: ai, kind: primary, url: 'https://news.mit.edu/topic/mitartificial-intelligence2-rss.xml'}

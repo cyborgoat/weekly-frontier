@@ -11,6 +11,8 @@ export type Highlight = {
 
 export type Story = {
   title: string;
+  section: string | null;
+  sourceType: string | null;
   published: string | null;
   summary: string;
   whyItMatters: string | null;
@@ -82,6 +84,8 @@ function parseStories(text: string): Story[] {
     if (!title || title === "Topic briefings" || title === "Highlights") continue;
 
     let published: string | null = null;
+    let section: string | null = null;
+    let sourceType: string | null = null;
     let whyItMatters: string | null = null;
     let sourceLabel: string | null = null;
     let sourceUrl: string | null = null;
@@ -94,6 +98,10 @@ function parseStories(text: string): Story[] {
         published = line.replace(/^Published:\s*/, "").trim();
         continue;
       }
+      if (line.startsWith("Section: ")) {
+        section = line.slice("Section: ".length).trim();
+        continue;
+      }
       if (line.startsWith("**Why it matters:**")) {
         whyItMatters = line.replace("**Why it matters:**", "").trim();
         continue;
@@ -102,6 +110,7 @@ function parseStories(text: string): Story[] {
         const source = parseSource(line);
         sourceLabel = source.label;
         sourceUrl = source.url;
+        sourceType = line.match(/ · ([^·]+) · Based on /)?.[1] ?? null;
         continue;
       }
       if (line.startsWith("Tags:")) {
@@ -118,6 +127,8 @@ function parseStories(text: string): Story[] {
 
     stories.push({
       title,
+      section,
+      sourceType,
       published,
       summary: summaryLines.join(" "),
       whyItMatters,

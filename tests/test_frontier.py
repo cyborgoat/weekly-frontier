@@ -89,7 +89,7 @@ class CandidateSelection(unittest.TestCase):
                      text='Excerpt') for i in range(145)]
         release = dict(source='openai', url='https://example.org/release',
                        title='OpenAI releases a new model', text='Excerpt')
-        independent = dict(source='simon-willison', url='https://example.org/tools',
+        independent = dict(source='independent', url='https://example.org/tools',
                            title='Hands-on notes', text='How to use the new developer tools')
         with patch.object(frontier, 'model_json', return_value={'indices': []}) as model:
             frontier.curate_topic('ai', '# Briefing\n',

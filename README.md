@@ -46,7 +46,7 @@ From **07:00 UTC**, generate refreshes the current week from archives and finali
 
 ## Sources and reading notes
 
-The collection draws on publisher feeds, research labs, and paper announcements. Summaries are generated from text supplied in the feeds; follow the source links for context and detail.
+The collection draws on publisher feeds, research labs, and paper announcements. Summaries use feed text and, for selected AI sources, short excerpts from public publisher pages. Follow the source links for context and detail.
 
 Selection is limited and coverage may be incomplete, especially when collection begins partway through a week. Briefings are not exhaustive surveys or independently fact-checked reporting. “Why it matters” adds interpretation to the reported information.
 
