@@ -1,45 +1,28 @@
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { WeekPicker } from "@/components/WeekPicker";
-import { PageBreadcrumbs } from "@/components/PageBreadcrumbs";
 import { BriefingStories } from "@/components/BriefingStories";
-import type { TopicBriefing } from "@/lib/content";
-import { topicHref } from "@/lib/content";
-import { TOPIC_LABELS, type TopicSlug } from "@/lib/site";
+import { coverageLabel, type TopicBriefing } from "@/lib/content";
+import type { TopicSlug } from "@/lib/site";
 
-export function TopicBriefingPage({
-  topic,
-  briefing,
-  weeks,
-}: {
+export function TopicBriefingPage({ topic, briefing, weeks }: {
   topic: TopicSlug;
   briefing: TopicBriefing;
   weeks: Pick<TopicBriefing, "week" | "period">[];
 }) {
+  const count = briefing.stories.length;
+  const update = coverageLabel(briefing.coverage);
   return (
-    <div className="page-spacing">
-      <article className="magazine-shell">
-        <PageBreadcrumbs
-          items={[
-            { label: "Weekly Frontier", href: "/" },
-            { label: TOPIC_LABELS[topic], href: topicHref(topic) },
-            { label: briefing.period ?? briefing.week },
-          ]}
-        />
-        <p className="section-kicker mt-5">{TOPIC_LABELS[topic]}</p>
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <h1 className="page-title mt-2">
-            {TOPIC_LABELS[topic]} briefing
-            <span className="mt-2 block text-[0.55em] font-medium tracking-normal text-muted-foreground">
-              {briefing.period ?? briefing.week}
-            </span>
-          </h1>
-          <WeekPicker current={briefing.week} weeks={weeks} topic={topic} />
-        </div>
-        {briefing.coverage ? (
-          <p className="meta-text mt-3">{briefing.coverage}</p>
-        ) : null}
-
-        <BriefingStories stories={briefing.stories} />
-      </article>
-    </div>
+    <article className="magazine-shell page-spacing" id="briefing">
+      <Link className="text-link inline-flex items-center gap-2" href={`/weekly/${briefing.week}/`}>
+        <ArrowLeft className="size-4" aria-hidden="true" /> Weekly overview
+      </Link>
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <h1 className="page-title">{briefing.label} briefing</h1>
+        <WeekPicker current={briefing.week} weeks={weeks} topic={topic} />
+      </div>
+      <p className="meta-text mt-2">{count} {count === 1 ? "story" : "stories"}{update && ` · ${update}`}</p>
+      <BriefingStories stories={briefing.stories} />
+    </article>
   );
 }

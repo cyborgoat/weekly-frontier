@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { TOPIC_LABELS, TOPICS, type TopicSlug } from "@/lib/site";
@@ -10,6 +11,7 @@ export type Highlight = {
 };
 
 export type Story = {
+  id: string;
   title: string;
   section: string | null;
   sourceType: string | null;
@@ -125,7 +127,10 @@ function parseStories(text: string): Story[] {
       summaryLines.push(line.trim());
     }
 
+    const key = sourceUrl || [title, published].join("|");
+    const id = "story-" + createHash("sha256").update(key).digest("hex").slice(0, 12);
     stories.push({
+      id,
       title,
       section,
       sourceType,
@@ -230,4 +235,20 @@ export function topicHref(topic: TopicSlug, week?: string | null) {
 
 export function isTopicSlug(value: string): value is TopicSlug {
   return (TOPICS as readonly string[]).includes(value);
+}
+
+export function listEditions() {
+  return listWeekFiles(path.join(REPO_ROOT, "weekly")).map((file) => ({
+    week: weekFromPath(file),
+    period: parsePeriod(readText(file)),
+  }));
+}
+
+export function coverageLabel(coverage: string | null) {
+  const date = coverage?.match(/Coverage through (\d{4}-\d{2}-\d{2})/)?.[1];
+  if (!date) return coverage;
+  const formatted = new Date(date).toLocaleDateString("en-US", {
+    month: "short", day: "numeric", timeZone: "UTC",
+  });
+  return coverage?.includes("Reporting period ended") ? "Complete" : `Updated ${formatted}`;
 }

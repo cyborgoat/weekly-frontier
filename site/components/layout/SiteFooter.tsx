@@ -6,11 +6,11 @@ import { portfolioUrl } from "@/lib/site";
 
 export function SiteFooter() {
   return (
-    <footer id="subscribe" className="border-t bg-card">
-      <div className="wide-shell flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-5">
+    <footer id="subscribe" className="border-t bg-muted">
+      <div className="wide-shell flex flex-wrap items-center justify-between gap-x-6 gap-y-5 py-8">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <Link href="/">
-            <BrandLogo className="h-10 w-auto" />
+            <BrandLogo className="w-44" />
           </Link>
           <p className="text-sm text-muted-foreground">
             A project by <a href={portfolioUrl} className="text-link">cyborgoat</a>

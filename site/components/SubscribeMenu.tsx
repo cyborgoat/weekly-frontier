@@ -1,59 +1,38 @@
 "use client";
 
-import { Atom, ChevronRight, Rss } from "lucide-react";
-import { DropdownMenu } from "radix-ui";
+import { Rss } from "lucide-react";
+import { Popover } from "radix-ui";
 import { Button } from "@/components/ui/button";
 import { feedUrl, TOPIC_LABELS, TOPICS } from "@/lib/site";
 
 const feeds = [
   { label: "All topics", stem: "feed" },
-  ...TOPICS.map((topic) => ({
-    label: TOPIC_LABELS[topic],
-    stem: `feeds/${topic}`,
-  })),
+  ...TOPICS.map((topic) => ({ label: TOPIC_LABELS[topic], stem: `feeds/${topic}` })),
 ];
-
-const formats = [
-  { label: "RSS", icon: Rss, suffix: ".rss" },
-  { label: "Atom", icon: Atom, suffix: "" },
-];
-
-const panelClass = "z-50 min-w-36 rounded-md border bg-popover p-1 text-popover-foreground shadow-lg";
-const itemClass =
-  "flex cursor-pointer items-center gap-2 rounded-sm px-3 py-2 text-sm outline-none data-[highlighted]:bg-accent data-[state=open]:bg-accent";
 
 export function SubscribeMenu({ side = "bottom" }: { side?: "top" | "bottom" }) {
   return (
-    <DropdownMenu.Root>
-      <DropdownMenu.Trigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Subscribe">
-          <Rss aria-hidden="true" className="size-[1.2rem] text-brand" />
+    <Popover.Root>
+      <Popover.Trigger asChild>
+        <Button className="h-10 rounded-sm px-2.5 text-[13px] shadow-none hover:bg-brand hover:text-brand-foreground sm:px-4 sm:text-sm">
+          <Rss aria-hidden="true" className="hidden sm:block" />
+          Subscribe
         </Button>
-      </DropdownMenu.Trigger>
-      <DropdownMenu.Portal>
-        <DropdownMenu.Content align="end" side={side} sideOffset={8} collisionPadding={8} className={panelClass}>
-          {formats.map(({ label, icon: Icon, suffix }) => (
-            <DropdownMenu.Sub key={label}>
-              <DropdownMenu.SubTrigger className={itemClass}>
-                <Icon aria-hidden="true" className="size-4 text-brand" />
-                {label}
-                <ChevronRight aria-hidden="true" className="ml-auto size-3.5 text-muted-foreground" />
-              </DropdownMenu.SubTrigger>
-              <DropdownMenu.Portal>
-                <DropdownMenu.SubContent sideOffset={4} collisionPadding={8} className={panelClass}>
-                  {feeds.map(({ label: topic, stem }) => (
-                    <DropdownMenu.Item key={stem} asChild className={itemClass}>
-                      <a href={feedUrl(stem + suffix)} aria-label={`${topic} ${label} feed`}>
-                        {topic}
-                      </a>
-                    </DropdownMenu.Item>
-                  ))}
-                </DropdownMenu.SubContent>
-              </DropdownMenu.Portal>
-            </DropdownMenu.Sub>
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content align="end" side={side} sideOffset={10} collisionPadding={12}
+          aria-label="Subscription feeds"
+          className="z-50 max-h-[var(--radix-popover-content-available-height)] w-72 overflow-auto rounded-sm border bg-popover px-5 py-4 text-popover-foreground shadow-lg">
+          <p className="mb-2 font-serif text-2xl">Follow in your reader</p>
+          {feeds.map(({ label, stem }) => (
+            <div key={stem} className="flex items-center gap-4 border-t text-sm">
+              <span className="mr-auto">{label}</span>
+              <a href={feedUrl(stem + ".rss")} className="text-link py-3" aria-label={`${label} RSS feed`}>RSS</a>
+              <a href={feedUrl(stem)} className="text-link py-3" aria-label={`${label} Atom feed`}>Atom</a>
+            </div>
           ))}
-        </DropdownMenu.Content>
-      </DropdownMenu.Portal>
-    </DropdownMenu.Root>
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
   );
 }

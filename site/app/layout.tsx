@@ -1,12 +1,21 @@
 import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
+import localFont from "next/font/local";
 import "./globals.css";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { ThemeProvider } from "@/components/theme-provider";
 import { topicHref } from "@/lib/content";
 import { siteUrl, TOPIC_LABELS, TOPICS } from "@/lib/site";
+
+const newsreader = localFont({
+  src: "./fonts/newsreader.woff2",
+  variable: "--font-newsreader",
+  weight: "200 800",
+  display: "swap",
+  adjustFontFallback: "Times New Roman",
+});
 
 const description =
   "A weekly reading companion covering AI, technology, politics, finance, science, and business — concise, source-linked briefings with Atom and RSS subscriptions.";
@@ -48,10 +57,11 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${GeistSans.variable} ${GeistMono.variable}`}
+      data-scroll-behavior="smooth"
+      className={`${GeistSans.variable} ${GeistMono.variable} ${newsreader.variable}`}
       suppressHydrationWarning
     >
-      <body className="site-atmosphere flex min-h-screen flex-col bg-background font-sans antialiased">
+      <body className="flex min-h-screen flex-col bg-background font-sans antialiased">
         <ThemeProvider>
           <SiteHeader topics={topics} />
           <main id="main-content" tabIndex={-1} className="flex-1">

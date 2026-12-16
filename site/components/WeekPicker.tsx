@@ -6,26 +6,29 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import type { TopicBriefing } from "@/lib/content";
 import type { TopicSlug } from "@/lib/site";
 
-export function WeekPicker({ weeks, current = "", topic }: {
+export function WeekPicker({ weeks, current, topic }: {
   weeks: Pick<TopicBriefing, "week" | "period">[];
-  current?: string;
-  topic: TopicSlug;
+  current: string;
+  topic?: TopicSlug;
 }) {
   const router = useRouter();
-  if (weeks.length < 2) return null;
+  const period = weeks.find(({ week }) => week === current)?.period ?? current;
+  if (weeks.length < 2) return topic ? <span className="meta-text">{period}</span> : null;
 
   return (
-    <Select value={current} onValueChange={(week) => router.push(`/topic/${topic}/${week}/`)}>
-      <SelectTrigger aria-label="Reporting week">
-        <CalendarDays aria-hidden="true" className="size-4 text-muted-foreground" />
-        <SelectValue placeholder="Choose a week">
-          {current ? weeks.find(({ week }) => week === current)?.period ?? current.replace("week-of-", "Week of ") : undefined}
-        </SelectValue>
+    <Select value={current} onValueChange={(week) => {
+      if (topic) router.push(`/topic/${topic}/${week}/`);
+      else router.push(week === weeks[0].week ? "/" : `/weekly/${week}/`);
+    }}>
+      <SelectTrigger aria-label={topic ? "Reporting week" : "Edition archive"}
+        className="min-h-10 border-0 bg-transparent px-0 shadow-none hover:bg-transparent hover:text-brand">
+        <CalendarDays aria-hidden="true" className="size-4" />
+        <SelectValue>{topic ? period : "Archive"}</SelectValue>
       </SelectTrigger>
       <SelectContent>
-        {weeks.map(({ week, period }) => (
+        {weeks.map(({ week, period }, index) => (
           <SelectItem key={week} value={week}>
-            {period ?? week.replace("week-of-", "Week of ")}
+            {period ?? week}{index === 0 ? " · Latest" : ""}
           </SelectItem>
         ))}
       </SelectContent>

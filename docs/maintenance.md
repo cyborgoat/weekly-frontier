@@ -60,17 +60,19 @@ Feed requests use a 60-second timeout. Model calls use a 10-second connection ti
 
 ## Magazine site and publication feeds
 
-The public magazine UI is a Next.js static site in `site/`, styled to match [cyborgoat.github.io](https://github.com/cyborgoat/cyborgoat.github.io) (Geist fonts, shared CSS tokens, light/dark theme). It reads committed Markdown under `weekly/` and `topics/` at build time.
+The public magazine UI is a Next.js static site in `site/`. It reads committed Markdown under `weekly/` and `topics/` at build time. The homepage and archived overviews lead with the first AI story when available and otherwise use the weekly highlight. This ordering only affects the website.
+
+Use Node.js 26 and the pnpm version pinned in `site/package.json`. Run `pnpm dev` from `site/` for local development. Commit dependency changes with `site/pnpm-lock.yaml`.
 
 ```sh
 cd site
-npm ci
-npm run build
+pnpm install --frozen-lockfile
+pnpm build
 cd ..
 python scripts/publish_feeds.py --output site/out
 ```
 
-`npm run build` writes `site/out`. `publish_feeds.py` merges the original 14 Atom/RSS files into that folder and does not overwrite an existing `index.html` (the Next homepage owns it). Use `--base-url` to override the public URL. Full Git history preserves the first publication timestamp and latest update timestamp. Stable entry IDs survive daily changes and corrections. Topic feed entries link to the website briefings. All-topics feed entries link to the corresponding weekly archive in the repository.
+`pnpm build` writes `site/out`. `publish_feeds.py` merges the original 14 Atom/RSS files into that folder and does not overwrite an existing `index.html` (the Next homepage owns it). Use `--base-url` to override the public URL. Full Git history preserves the first publication timestamp and latest update timestamp. Stable entry IDs survive daily changes and corrections. Topic feed entries link to the website briefings. All-topics feed entries link to the corresponding weekly archive in the repository.
 
 Feeds retain the latest 52 editions per stream: `feed.xml`, `feed.rss.xml`, `feeds/<topic>.xml`, and `feeds/<topic>.rss.xml`. Topic briefings are embedded in the main edition feed. Only generated public content is uploaded to Cloudflare Pages; raw archives, credentials, configuration, and logs are excluded. Feed entry IDs stay stable across hosting changes; update subscription links if the public base URL changes.
 

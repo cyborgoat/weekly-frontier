@@ -39,7 +39,8 @@ export function SelectContent({
         position="popper"
         align="start"
         sideOffset={4}
-        className="z-50 max-h-[var(--radix-select-content-available-height)] min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-md"
+        collisionPadding={12}
+        className="z-50 max-h-[var(--radix-select-content-available-height)] max-w-[min(24rem,calc(100vw-2rem))] min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-md"
         {...props}
       >
         <SelectPrimitive.ScrollUpButton className="flex justify-center py-1">
