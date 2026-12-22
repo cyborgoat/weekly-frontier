@@ -5,6 +5,7 @@ import json
 import os
 import re
 import subprocess
+import time
 
 try:
     from . import frontier
@@ -93,6 +94,20 @@ def checkout_review(start, date, prs):
     return branch, None
 
 
+def merge_pr(number, attempts=4, delay=5):
+    for attempt in range(1, attempts + 1):
+        try:
+            run('gh', 'pr', 'merge', number, '--merge', '--delete-branch')
+            return
+        except subprocess.CalledProcessError as exc:
+            detail = f'{exc.stdout or ""}\n{exc.stderr or ""}'
+            if attempt == attempts or 'Base branch was modified' not in detail:
+                raise
+            print(f'Merge attempt {attempt} hit transient GitHub error; retrying in {delay}s.')
+            time.sleep(delay)
+            delay *= 2
+
+
 def publish_review(start, branch, pr):
     run('git', 'add', '--', 'data', 'weekly', 'topics', 'README.md')
     if not run('git', 'diff', '--cached', '--name-only'):
@@ -114,7 +129,7 @@ def publish_review(start, branch, pr):
                   'The news workflow merges this PR automatically and opens a fresh PR on the next update.'))
         number = run('gh', 'pr', 'view', branch, '--json', 'number', '--jq', '.number')
     # GITHUB_TOKEN merges do not trigger other workflows; dispatch Publish site explicitly.
-    run('gh', 'pr', 'merge', number, '--merge', '--delete-branch')
+    merge_pr(number)
     print(f'Merged PR #{number}.')
     run('gh', 'workflow', 'run', 'publish-site.yaml')
     print('Triggered Publish site workflow.')

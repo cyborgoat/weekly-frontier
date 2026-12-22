@@ -235,6 +235,26 @@ class ReviewLifecycle(unittest.TestCase):
         self.assertIn(('gh', 'pr', 'merge', '42', '--merge', '--delete-branch'), calls)
         self.assertIn(('gh', 'workflow', 'run', 'publish-site.yaml'), calls)
 
+    def test_merge_pr_retries_transient_base_branch_modified(self):
+        import subprocess
+        transient = subprocess.CalledProcessError(
+            1, ('gh', 'pr', 'merge'), stderr='GraphQL: Base branch was modified. Review and try the merge again.')
+        with patch.object(workflow, 'run', side_effect=[transient, '']) as run, \
+             patch.object(workflow.time, 'sleep') as sleep:
+            workflow.merge_pr('43')
+        self.assertEqual(run.call_count, 2)
+        sleep.assert_called_once_with(5)
+
+    def test_merge_pr_does_not_retry_other_errors(self):
+        import subprocess
+        other = subprocess.CalledProcessError(1, ('gh', 'pr', 'merge'), stderr='Pull Request is not mergeable')
+        with patch.object(workflow, 'run', side_effect=other) as run, \
+             patch.object(workflow.time, 'sleep') as sleep:
+            with self.assertRaises(subprocess.CalledProcessError):
+                workflow.merge_pr('43')
+        self.assertEqual(run.call_count, 1)
+        sleep.assert_not_called()
+
     def test_pending_archive_context_is_kept_when_daily_collect_runs(self):
         with patch.object(workflow, 'pending_records', return_value=[ROW]), \
              patch.object(workflow, 'checkout_review', return_value=('branch', pr())), \
