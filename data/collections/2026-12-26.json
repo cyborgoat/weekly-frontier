@@ -1,0 +1,230 @@
+{
+  "bbc-tech": {
+    "ok": true,
+    "undated": 0,
+    "entries": 21
+  },
+  "techcrunch": {
+    "ok": true,
+    "undated": 0,
+    "entries": 20
+  },
+  "ars": {
+    "ok": true,
+    "undated": 0,
+    "entries": 20
+  },
+  "bloomberg-technology": {
+    "ok": true,
+    "undated": 0,
+    "entries": 2
+  },
+  "wsj-technology": {
+    "ok": true,
+    "undated": 0,
+    "entries": 40
+  },
+  "bbc-world": {
+    "ok": true,
+    "undated": 0,
+    "entries": 26
+  },
+  "dw-world": {
+    "ok": true,
+    "undated": 0,
+    "entries": 12
+  },
+  "aljazeera": {
+    "ok": true,
+    "undated": 0,
+    "entries": 25
+  },
+  "bloomberg-politics": {
+    "ok": true,
+    "undated": 0,
+    "entries": 6
+  },
+  "wsj-world": {
+    "ok": true,
+    "undated": 0,
+    "entries": 72
+  },
+  "fed": {
+    "ok": true,
+    "undated": 0,
+    "entries": 15
+  },
+  "ecb": {
+    "ok": true,
+    "undated": 0,
+    "entries": 15
+  },
+  "guardian-economics": {
+    "ok": true,
+    "undated": 0,
+    "entries": 20
+  },
+  "bloomberg-markets": {
+    "ok": true,
+    "undated": 0,
+    "entries": 4
+  },
+  "bloomberg-economics": {
+    "ok": true,
+    "undated": 0,
+    "entries": 0
+  },
+  "wsj-markets": {
+    "ok": true,
+    "undated": 0,
+    "entries": 60
+  },
+  "bbc-business": {
+    "ok": true,
+    "undated": 0,
+    "entries": 50
+  },
+  "ft-companies": {
+    "ok": true,
+    "undated": 0,
+    "entries": 25
+  },
+  "fortune": {
+    "ok": true,
+    "undated": 0,
+    "entries": 10
+  },
+  "business-insider": {
+    "ok": true,
+    "undated": 0,
+    "entries": 20
+  },
+  "wsj-business": {
+    "ok": true,
+    "undated": 0,
+    "entries": 85
+  },
+  "nature": {
+    "ok": false,
+    "undated": 0,
+    "error": "503 Server Error: Backend is unhealthy for url: https://www.nature.com/nature.rss"
+  },
+  "nasa": {
+    "ok": true,
+    "undated": 0,
+    "entries": 10
+  },
+  "arxiv-ai": {
+    "ok": true,
+    "undated": 0,
+    "entries": 0
+  },
+  "huggingface": {
+    "ok": true,
+    "undated": 0,
+    "entries": 100,
+    "attempted": 0,
+    "extracted": 0,
+    "deferred": 0
+  },
+  "claude": {
+    "ok": true,
+    "undated": 0,
+    "entries": 50,
+    "attempted": 0,
+    "extracted": 0,
+    "deferred": 0
+  },
+  "anthropic-engineering": {
+    "ok": true,
+    "undated": 0,
+    "entries": 24,
+    "attempted": 0,
+    "extracted": 0,
+    "deferred": 0
+  },
+  "anthropic-news": {
+    "ok": true,
+    "undated": 0,
+    "entries": 24,
+    "attempted": 0,
+    "extracted": 0,
+    "deferred": 0
+  },
+  "microsoft-research": {
+    "ok": true,
+    "undated": 0,
+    "entries": 10
+  },
+  "aws-ai": {
+    "ok": true,
+    "undated": 0,
+    "entries": 20
+  },
+  "meta-ml": {
+    "ok": true,
+    "undated": 0,
+    "entries": 9
+  },
+  "nvidia": {
+    "ok": true,
+    "undated": 0,
+    "entries": 18
+  },
+  "mistral": {
+    "ok": true,
+    "undated": 0,
+    "entries": 101,
+    "attempted": 0,
+    "extracted": 0,
+    "deferred": 0
+  },
+  "xai": {
+    "ok": true,
+    "undated": 0,
+    "entries": 37,
+    "attempted": 0,
+    "extracted": 0,
+    "deferred": 0
+  },
+  "deepseek": {
+    "ok": true,
+    "undated": 0,
+    "entries": 25
+  },
+  "deepmind": {
+    "ok": true,
+    "undated": 0,
+    "entries": 100
+  },
+  "openai": {
+    "ok": true,
+    "undated": 0,
+    "entries": 1492
+  },
+  "google-research": {
+    "ok": true,
+    "undated": 0,
+    "entries": 100
+  },
+  "google-ai": {
+    "ok": true,
+    "undated": 0,
+    "entries": 20
+  },
+  "bair": {
+    "ok": true,
+    "undated": 0,
+    "entries": 10
+  },
+  "lastweekin-ai": {
+    "ok": true,
+    "undated": 0,
+    "entries": 20
+  },
+  "mit-news-ai": {
+    "ok": true,
+    "undated": 0,
+    "entries": 50
+  }
+}
