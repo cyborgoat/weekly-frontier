@@ -5,11 +5,12 @@ Follow monetary policy, economic developments, and financial news.
 ## Briefings
 
 <!-- navigation:start -->
-Latest available: [December 21–27, 2026](2026/week-of-2026-12-21.md)
+Latest available: [December 28, 2026–January 3, 2027](2026/week-of-2026-12-28.md)
 Current reporting week — coverage is incomplete.
 
 ### 2026
 
+- [December 28, 2026–January 3, 2027](2026/week-of-2026-12-28.md)
 - [December 21–27, 2026](2026/week-of-2026-12-21.md)
 - [December 14–20, 2026](2026/week-of-2026-12-14.md)
 - [December 7–13, 2026](2026/week-of-2026-12-07.md)
